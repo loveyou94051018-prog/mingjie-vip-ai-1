@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>百家AI預測系統</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#07070b; --card:#11121a; --line:#2a2b36; --pink:#ff4fa3; --hot:#ff2d86;
+  --red:#ff4b4b; --blue:#3b8cff; --green:#35d36a; --gold:#ffd55a;
+}
+body{margin:0;font-family:"Microsoft JhengHei",Arial,sans-serif;background:linear-gradient(135deg,#050506,#15101a);color:#fff}
+.app{max-width:1250px;margin:auto;padding:18px}
+.header{text-align:center;margin-bottom:14px}
+h1{margin:0;color:var(--pink);font-size:36px;letter-spacing:2px;text-shadow:0 0 14px rgba(255,79,163,.55)}
+.sub{color:#ddd;margin-top:6px}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:16px}
+.card{background:rgba(17,18,26,.94);border:1px solid #34313d;border-radius:14px;padding:16px;box-shadow:0 0 22px rgba(255,79,163,.08)}
+.title{font-size:20px;font-weight:900;color:var(--pink);margin-bottom:12px;border-bottom:1px solid #37313d;padding-bottom:8px}
+.bank{font-size:38px;font-weight:900;text-align:center;color:var(--gold);text-shadow:0 0 12px rgba(255,213,90,.45)}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button{border:0;border-radius:10px;padding:14px 8px;font-size:22px;font-weight:900;color:white;cursor:pointer;box-shadow:inset 0 3px 0 rgba(255,255,255,.18),0 6px 14px rgba(0,0,0,.35)}
+.banker{background:linear-gradient(#ff5d5d,#b91520)}
+.player{background:linear-gradient(#55a1ff,#1358ca)}
+.tie{background:linear-gradient(#48df77,#13833a)}
+.gray{background:linear-gradient(#4a4d59,#272a34)}
+.pink{background:linear-gradient(#ff5fb1,#b80f64)}
+.full{width:100%;margin-top:10px}
+.reco{text-align:center;font-size:24px;line-height:1.8}
+.reco .pick{font-size:42px;font-weight:900;color:var(--pink)}
+.small{font-size:13px;color:#aaa;line-height:1.6}
+.canvasBox{height:390px;overflow:auto;background:#0c0d13;border:1px solid #3c3440;border-radius:12px;padding:10px}
+.gridRoad{display:grid;grid-auto-flow:column;grid-auto-columns:34px;grid-template-rows:repeat(6,34px);width:max-content;min-width:100%;background-image:linear-gradient(#252733 1px,transparent 1px),linear-gradient(90deg,#252733 1px,transparent 1px);background-size:34px 34px}
+.cell{width:34px;height:34px;display:flex;align-items:center;justify-content:center;position:relative}
+.bigMark{width:27px;height:27px;border-radius:50%;background:transparent;border:3px solid currentColor;position:relative}
+.bigMark.B{color:var(--red)} .bigMark.P{color:var(--blue)} .bigMark.T{color:var(--green)}
+.tieCount{position:absolute;right:-8px;top:-9px;background:var(--green);color:white;font-size:11px;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.roadPanel{display:grid;grid-template-columns:1fr;gap:12px}
+.derived{height:118px;overflow:auto;background:#fafafa;border-radius:10px;border:1px solid #ddd;padding:6px}
+.derivedGrid{display:grid;grid-auto-flow:column;grid-auto-columns:22px;grid-template-rows:repeat(6,22px);width:max-content;min-width:100%;background-image:linear-gradient(#ddd 1px,transparent 1px),linear-gradient(90deg,#ddd 1px,transparent 1px);background-size:22px 22px}
+.smallCell{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.smallCircle{width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.cockroach{width:17px;height:4px;border-radius:8px;background:currentColor;transform:rotate(-45deg)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stat{background:#0c0d13;border:1px solid #34313d;border-radius:10px;padding:12px;text-align:center;font-size:20px;font-weight:900}
+.history{min-height:90px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.hchip{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
+.hchip.B{background:var(--red)} .hchip.P{background:var(--blue)} .hchip.T{background:var(--green)}
+.footer{text-align:center;color:#42e65a;font-size:34px;font-weight:900;margin:16px 0 4px}
+.lineIcon{display:inline-flex;align-items:center;justify-content:center;background:#42d94f;color:white;border-radius:12px;width:50px;height:50px;font-size:14px;margin-right:10px}
+
+.extraCards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.extraBox{background:rgba(17,18,26,.94);border:1px solid #34313d;border-radius:12px;padding:14px;line-height:1.9;font-size:18px}
+.extraTitle{font-size:19px;font-weight:900;color:var(--gold);border-bottom:1px solid #37313d;padding-bottom:7px;margin-bottom:8px}
+.totalBar{display:grid;grid-template-columns:1fr 1fr .6fr .6fr;overflow:hidden;border-radius:9px;margin-top:10px;font-size:18px;font-weight:900;text-align:center}
+.totalBar div{padding:12px 6px}
+.useGrid{display:grid;grid-template-columns:1.2fr .9fr;gap:12px;margin-top:12px}
+.useBox{background:rgba(17,18,26,.94);border:1px solid #34313d;border-radius:12px;padding:14px;font-size:16px;line-height:1.8}
+@media(max-width:850px){
+  .app{padding:10px} h1{font-size:28px}
+  .layout{grid-template-columns:1fr}
+  .canvasBox{height:330px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .extraCards,.useGrid{grid-template-columns:1fr}
+  .footer{font-size:25px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>百家AI預測系統</h1>
+    <div class="sub">真大路・小路・曱甴路・即時輸入・歷史紀錄</div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <div class="title">籌碼管理</div>
+        <input id="bankInput" value="1000" oninput="updateBank()" style="width:100%;padding:14px;border-radius:8px;border:0;background:#0d1018;color:white;text-align:center;font-size:18px;font-weight:900">
+        <div class="small" style="text-align:center;margin-top:12px">目前總籌碼</div>
+        <div class="bank" id="bank">$1,000</div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="title">數據輸入（即時）</div>
+        <div class="btns">
+          <button class="banker" onclick="addResult('B')">莊</button>
+          <button class="player" onclick="addResult('P')">閒</button>
+          <button class="tie" onclick="addResult('T')">和</button>
+        </div>
+        <button class="gray full" onclick="undo()">撤銷上一步</button>
+        <button class="pink full" onclick="clearAll()">清空全部</button>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="title">AI 推薦</div>
+        <div class="reco">
+          <div id="aiText">等待輸入...</div>
+          <div class="pick" id="aiPick">觀察</div>
+          <div id="aiRate">信心：0%</div>
+          <div id="aiReason" class="small">此工具只做娛樂參考，不能保證結果。</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="title">真大路</div>
+        <div class="canvasBox"><div class="gridRoad" id="bigRoad"></div></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span style="color:var(--red)">莊</span> <span id="bCount">0</span></div>
+        <div class="stat"><span style="color:var(--blue)">閒</span> <span id="pCount">0</span></div>
+        <div class="stat"><span style="color:var(--green)">和</span> <span id="tCount">0</span></div>
+        <div class="stat"><span style="color:var(--pink)">總數</span> <span id="total">0</span></div>
+      </div>
+
+      <div class="roadPanel">
+        
+        
+        <div class="card">
+          <div class="title">歷史紀錄</div>
+          <div class="history" id="history"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="extraCards">
+    <div class="extraBox">
+      <div class="extraTitle">當前狀態</div>
+      <div>上局結果： <b id="lastResult2" style="color:var(--blue)">無</b></div>
+      <div>連續狀態： <b id="streakText2" style="color:var(--blue)">無</b></div>
+      <div>莊連續： <b id="bStreak2">0</b></div>
+      <div>閒連續： <b id="pStreak2">0</b></div>
+      <div>和連續： <b id="tStreak2">0</b></div>
+    </div>
+
+    <div class="extraBox">
+      <div class="extraTitle">AI 預測（僅供參考）</div>
+      <div style="font-size:26px;text-align:center">預測下一局： <b id="nextPick2" style="color:var(--hot)">觀察</b></div>
+      <div style="text-align:center">信心指數： <span id="stars2" style="color:var(--gold);font-size:25px">☆☆☆☆☆</span></div>
+      <div id="advice2">建議：小注觀察，注意風險</div>
+    </div>
+
+    <div class="extraBox">
+      <div class="extraTitle">爆牌預測</div>
+      <div>預測爆牌方向： <b id="boomPick2" style="color:var(--hot)">觀察</b></div>
+      <div>爆牌機率： <b id="boomRate2" style="color:var(--gold)">0%</b></div>
+      <div>建議策略：</div>
+      <div id="strategy2">小注觀察</div>
+    </div>
+  </div>
+
+  <div class="extraBox" style="margin-top:12px">
+    <div class="extraTitle">路單統計</div>
+    <div class="totalBar">
+      <div id="bBar2" style="background:#d91f1f">莊 0</div>
+      <div id="pBar2" style="background:#176ee6">閒 0</div>
+      <div id="tBar2" style="background:#159730">和 0</div>
+      <div id="totalBar2" style="background:#171d25">總數 0</div>
+    </div>
+  </div>
+
+  <div class="useGrid">
+    <div class="useBox">
+      <div class="extraTitle">使用說明</div>
+      <div>1. 點擊上方「莊」、「閒」、「和」按鈕記錄每一局結果</div>
+      <div>2. 系統會自動更新路單、真大路、小路、曱甴路</div>
+      <div>3. AI 預測與爆牌預測僅供參考，請理性使用</div>
+      <div>4. 清空按鈕可清除所有紀錄重新開始</div>
+    </div>
+    <div class="useBox">
+      <div class="extraTitle">功能說明</div>
+      <div><span style="color:var(--red)">● 莊</span>：莊家勝利</div>
+      <div><span style="color:var(--blue)">● 閒</span>：閒家勝利</div>
+      <div><span style="color:var(--green)">● 和</span>：和局</div>
+      <div><span style="color:#aaa">● 清空</span>：清除所有紀錄</div>
+    </div>
+  </div>
+
+  <div class="footer"><span class="lineIcon">LINE</span>冥界高級VIP</div>
+  <div class="small" style="text-align:center">請理性使用，本工具僅作牌路紀錄與娛樂參考。</div>
+</div>
+
+<script>
+let records = JSON.parse(localStorage.getItem("baccaratPinkRecords") || "[]");
+
+function updateBank(){
+  const v = Number(document.getElementById("bankInput").value || 0);
+  document.getElementById("bank").innerText = "$" + v.toLocaleString();
+}
+function save(){ localStorage.setItem("baccaratPinkRecords", JSON.stringify(records)); }
+function addResult(x){ records.push(x); save(); render(); }
+function undo(){ records.pop(); save(); render(); }
+function clearAll(){ if(confirm("確定清空全部紀錄嗎？")){ records=[]; save(); render(); } }
+
+function buildBigRoad(){
+  const cols = [];
+  let lastMain = null, col = -1, row = 0;
+  let positions = [];
+  for(const r of records){
+    if(r === "T"){
+      if(positions.length){
+        positions[positions.length-1].ties = (positions[positions.length-1].ties || 0) + 1;
+      }else{
+        col = 0; row = 0;
+        positions.push({result:"T", col:0, row:0, ties:0});
+        cols[0] = ["T"];
+      }
+      continue;
+    }
+    if(lastMain === null || r !== lastMain){
+      col += 1; row = 0;
+    }else{
+      row += 1;
+      if(row > 5){ col += 1; row = 5; }
+      if(cols[col] && cols[col][row]){ col += 1; row = 5; }
+    }
+    if(!cols[col]) cols[col] = [];
+    cols[col][row] = r;
+    positions.push({result:r,col,row,ties:0});
+    lastMain = r;
+  }
+  return {cols, positions};
+}
+
+function renderBig(){
+  const {positions} = buildBigRoad();
+  const maxCol = Math.max(22, ...positions.map(p=>p.col+1), 22);
+  const el = document.getElementById("bigRoad");
+  el.innerHTML = "";
+  el.style.gridAutoColumns = "34px";
+  for(let c=0;c<maxCol;c++){
+    for(let r=0;r<6;r++){
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      const item = positions.find(p=>p.col===c && p.row===r);
+      if(item){
+        const mark = document.createElement("div");
+        mark.className = "bigMark " + item.result;
+        if(item.ties){
+          const tie = document.createElement("div");
+          tie.className = "tieCount";
+          tie.innerText = item.ties;
+          mark.appendChild(tie);
+        }
+        cell.appendChild(mark);
+      }
+      el.appendChild(cell);
+    }
+  }
+  setTimeout(()=>{el.parentElement.scrollLeft = el.parentElement.scrollWidth},0);
+}
+
+function getColumnHeights(){
+  const {cols} = buildBigRoad();
+  return cols.map(c => c ? c.filter(Boolean).length : 0);
+}
+
+function derivedList(type){
+  const heights = getColumnHeights();
+  const list = [];
+  for(let i=2;i<heights.length;i++){
+    let compareIndex = type === "small" ? i-2 : i-3;
+    if(compareIndex < 0) continue;
+    let same = heights[i-1] === heights[compareIndex];
+    list.push(same ? "R" : "B");
+  }
+  return list;
+}
+
+function renderDerived(id,type){
+  const list = derivedList(type);
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  const cols = Math.max(35, Math.ceil(list.length/6));
+  for(let c=0;c<cols;c++){
+    for(let r=0;r<6;r++){
+      const idx = c*6+r;
+      const cell = document.createElement("div");
+      cell.className = "smallCell";
+      if(list[idx]){
+        const m = document.createElement("div");
+        m.className = type==="small" ? "smallCircle" : "cockroach";
+        m.style.color = list[idx]==="R" ? "var(--red)" : "var(--blue)";
+        cell.appendChild(m);
+      }
+      el.appendChild(cell);
+    }
+  }
+}
+
+function currentStreak(){
+  const mains = records.filter(x=>x!=="T");
+  if(!mains.length) return {last:null,count:0};
+  const last = mains[mains.length-1];
+  let count=0;
+  for(let i=mains.length-1;i>=0;i--){ if(mains[i]===last) count++; else break; }
+  return {last,count};
+}
+
+function aiRecommend(){
+  const mains = records.filter(x=>x!=="T");
+  if(mains.length < 6) return {pick:"觀察", rate:0, reason:"資料不足，先紀錄 6 局以上。"};
+  const s = currentStreak();
+  let b = mains.filter(x=>x==="B").length;
+  let p = mains.filter(x=>x==="P").length;
+  let pick = "觀察", rate = 52, reason = "路單混合，建議保守觀察。";
+
+  if(s.count >= 3){
+    pick = s.last === "B" ? "閒" : "莊";
+    rate = Math.min(72, 56 + s.count*4);
+    reason = "連續路已出現，參考斷路方向。";
+  }else if(s.count === 2){
+    pick = s.last === "B" ? "莊" : "閒";
+    rate = 58;
+    reason = "短連路，參考續路方向。";
+  }else if(b > p + 2){
+    pick = "閒"; rate = 55; reason = "莊偏多，參考平衡方向。";
+  }else if(p > b + 2){
+    pick = "莊"; rate = 55; reason = "閒偏多，參考平衡方向。";
+  }else{
+    pick = Math.random() > .5 ? "莊" : "閒";
+    rate = 51;
+    reason = "莊閒接近，僅建議小注觀察。";
+  }
+  return {pick,rate,reason};
+}
+
+function renderHistory(){
+  const el = document.getElementById("history");
+  el.innerHTML = "";
+  records.forEach(x=>{
+    const chip = document.createElement("div");
+    chip.className = "hchip " + x;
+    chip.innerText = x==="B" ? "B" : x==="P" ? "P" : "T";
+    el.appendChild(chip);
+  });
+}
+
+function render(){
+  const b=records.filter(x=>x==="B").length, p=records.filter(x=>x==="P").length, t=records.filter(x=>x==="T").length;
+  document.getElementById("bCount").innerText=b;
+  document.getElementById("pCount").innerText=p;
+  document.getElementById("tCount").innerText=t;
+  document.getElementById("total").innerText=records.length;
+
+  renderBig();
+  
+  
+  renderHistory();
+
+  const ai = aiRecommend();
+  document.getElementById("aiPick").innerText = ai.pick;
+  document.getElementById("aiText").innerText = ai.pick==="觀察" ? "等待輸入..." : "推薦方向";
+  document.getElementById("aiRate").innerText = "信心：" + ai.rate + "%";
+  document.getElementById("aiReason").innerText = ai.reason;
+
+  const s = currentStreak();
+  const lastText = s.last ? (s.last==="B" ? "莊" : s.last==="P" ? "閒" : "和") : "無";
+  const lastColor = s.last==="B" ? "var(--red)" : s.last==="P" ? "var(--blue)" : s.last==="T" ? "var(--green)" : "#fff";
+  document.getElementById("lastResult2").innerText = lastText;
+  document.getElementById("lastResult2").style.color = lastColor;
+  document.getElementById("streakText2").innerText = s.last ? `${lastText} ${s.count} 連` : "無";
+  document.getElementById("streakText2").style.color = lastColor;
+  document.getElementById("bStreak2").innerText = s.last==="B" ? s.count : 0;
+  document.getElementById("pStreak2").innerText = s.last==="P" ? s.count : 0;
+  document.getElementById("tStreak2").innerText = s.last==="T" ? s.count : 0;
+
+  document.getElementById("nextPick2").innerText = ai.pick;
+  document.getElementById("boomPick2").innerText = ai.pick;
+  document.getElementById("boomRate2").innerText = ai.rate + "%";
+  document.getElementById("advice2").innerText = "建議：" + ai.reason;
+  document.getElementById("strategy2").innerText = ai.pick==="觀察" ? "小注觀察" : "可考慮壓" + ai.pick + "，小注測試";
+  let starCount = Math.max(0, Math.min(5, Math.round(ai.rate / 20)));
+  document.getElementById("stars2").innerText = "★★★★★".slice(0, starCount) + "☆☆☆☆☆".slice(0, 5-starCount);
+
+  document.getElementById("bBar2").innerText = `莊 ${b} (${records.length?(b/records.length*100).toFixed(2):0}%)`;
+  document.getElementById("pBar2").innerText = `閒 ${p} (${records.length?(p/records.length*100).toFixed(2):0}%)`;
+  document.getElementById("tBar2").innerText = `和 ${t} (${records.length?(t/records.length*100).toFixed(2):0}%)`;
+  document.getElementById("totalBar2").innerText = `總數 ${records.length}`;
+}
+updateBank();
+render();
+</script>
+</body>
+</html>
